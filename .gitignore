@@ -1,0 +1,24 @@
+# Files that must not be committed
+
+# Python environment and caches
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Raw data: Yahoo Finance and Cboe data may not be redistributed.
+# Run code/01_get_data.py to download them again.
+data/raw/
+
+# Clean data contain the same Yahoo Finance and Cboe values.
+# Run code/01_get_data.py, then code/02_clean.ipynb, to rebuild them.
+data/clean/
+
+# Executed copy of 03_model.ipynb with MARKET = "spx" (README: reproducing the S&P 500 results).
+# The S&P 500 results are in tables/spx_*.csv.
+code/03_model_spx.ipynb
+# Executed copy of an LSTM test run (LSTM_TEST_YEAR, README); it writes nothing else.
+code/03_model_lstm_test.ipynb
+
+# Editor and system files
+.vscode/
+.DS_Store
