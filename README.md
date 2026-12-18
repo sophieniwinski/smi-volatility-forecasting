@@ -178,7 +178,14 @@ Main cleaning decisions (details in `02_clean.ipynb`, counts in `tables/cleaning
 
 ## Use of AI tools
 
-Claude Code (Anthropic) drafted the code from my specifications; I reviewed, ran and checked all of it. The full declaration is in AI_DISCLOSURE.md and in the paper's appendix (Declaration of tools used).
+This project was developed with the assistance of Claude (Anthropic) and Claude Code, used as support tools. The research question, data choices, model design, interpretation of results and all methodological decisions are my own.
+
+- **Code (Claude Code, in VS Code):** debugging; reorganising my code into the four stages and `code/helpers.py`; improving the clarity and efficiency of specific functions (e.g. calendar alignment, daily variance); translating formulas into Python (Garman–Klass and Parkinson estimators, forecast target, HAR inputs); assistance with implementing the machine-learning models, notably the LSTM and its tuning procedure; making the README and code comments clearer.
+- **Paper (Claude):** refining sections, reviewing the draft for errors, formatting tables and typesetting five formulas (Garman–Klass estimator, forecast target, HAR model, QLIKE loss, regime regression).
+
+Claude and Claude Code were not used to fabricate data or results, or to generate the project as a whole. I reviewed, ran and checked all code and remain responsible for the work. Each code file also states at its top how AI was used in it.
+
+The full declaration is in [AI_DISCLOSURE.md](AI_DISCLOSURE.md) and in the paper's appendix (Declaration of tools used).
 
 ## References
 
