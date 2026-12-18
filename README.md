@@ -18,16 +18,20 @@ The 15-minute video presenting the project: [https://youtu.be/yyhLCLNKcMU](https
 ## Repository structure
 
 ```
+smi-volatility-paper.pdf   the research paper
+README.md                  this file: how to install and run
+requirements.txt           packages to install
+AI_DISCLOSURE.md           full declaration of AI tools used
 code/
-  01_get_data.py      download the raw data
-  02_clean.ipynb      data checks, daily variance, calendar alignment
-  03_model.ipynb      models, walk-forward evaluation and tests (HAR, HAR-X, ridge, LASSO, boosted trees, LSTM); run with MARKET = "spx" for the S&P 500 (see README)
-  04_figures.ipynb    figures and LaTeX tables for the paper (reads data/clean/ and tables/, fits no model)
-  helpers.py          shared functions: sample dates, estimators, checks, alignment, walk-forward, losses, tests
-data/raw/             downloaded data (not in the repository, see "Data")
-data/clean/           clean data written by 02_clean.ipynb (not in the repository, see "Data")
-tables/               tables written by the code (e.g. cleaning_log.csv); LaTeX versions in tables/latex/
-figures/              figures written by the code
+  01_get_data.py           download the raw data
+  02_clean.ipynb           data checks, daily variance, calendar alignment
+  03_model.ipynb           models, walk-forward evaluation and tests (HAR, HAR-X, ridge, LASSO, boosted trees, LSTM); run with MARKET = "spx" for the S&P 500 (see README)
+  04_figures.ipynb         figures and LaTeX tables for the paper (reads data/clean/ and tables/, fits no model)
+  helpers.py               shared functions: sample dates, estimators, checks, alignment, walk-forward, losses, tests
+data/raw/                  downloaded data (not in the repository, see "Data")
+data/clean/                clean data written by 02_clean.ipynb (not in the repository, see "Data")
+tables/                    tables written by the code (e.g. cleaning_log.csv); LaTeX versions in tables/latex/
+figures/                   figures written by the code
 ```
 
 ## Install
