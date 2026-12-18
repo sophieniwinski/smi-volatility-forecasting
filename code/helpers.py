@@ -1,8 +1,12 @@
-"""
-Shared functions for the SMI volatility project.
+""" AI Usage in code/helpers.py: 
+Claude Code (Anthropic) was used to optimize the functions and comments in this file for clarity, conciseness, and maintainability.
+Furthermore, it was used to translate several mathematical formulas into Python code such as Garman-Klass and Parkinson variance estimators and other functions.
+Finally, it also assisted with the implementation of several ML models and their tuning, for example the LSTM model. 
 
-Imported by 01_get_data.py, 02_clean.ipynb and the later notebooks, so every
-stage uses the same sample dates, folders, estimators and checks.
+This Python file contains shared functions for the SMI volatility project.
+
+They are imported by the following files:01_get_data.py, 02_clean.ipynb, 03_model.ipynb, 03_model_spx.ipynb, and 04_figures.ipynb. 
+This makes sure that every stage of the code uses the same sample dates, folders, estimators and checks.
 
 Contents
   1. Settings: sample dates and project folders
@@ -217,11 +221,10 @@ def largest_ranges(flagged: pd.DataFrame, n: int = 20) -> pd.DataFrame:
 def align_to_calendar(calendar: pd.DatetimeIndex,
                       series: pd.Series) -> pd.DataFrame:
     """
-    For each date in `calendar`, take the value of `series` on that date.
-    If there is none (US holiday), take the last earlier value: missing
-    values are skipped, so the last value is carried forward automatically.
-    Returns two columns: `value` and `obs_date`, the date the value was
-    observed (kept for the checks).
+    Give each SMI trading day a value from `series` (e.g. the VIX).
+    If the series has no value that day (e.g. a US holiday), use the
+    most recent earlier value.
+    Returns `value` and `obs_date` (the date that value comes from).
     """
     obs = series.dropna().rename("value").to_frame()
     obs["obs_date"] = obs.index
@@ -239,12 +242,15 @@ HORIZON = 5   # forecast the mean variance of the next 5 trading days
 # HAR features and the 5-day-ahead target
 def har_dataset(var_daily: pd.Series, horizon: int = HORIZON) -> pd.DataFrame:
     """
-    One row per forecast day t (forecast made after the close of day t):
-      log_var_1d, log_var_5d, log_var_22d - log of the mean daily variance
-          over days t, t-4..t and t-21..t (information known on day t)
-      target     - log of the mean daily variance over days t+1..t+horizon
-      target_end - date of day t+horizon, when the target is fully known
-    Rows without 22 days of history or without a complete target are dropped.
+    Builds one row per day t (the forecast is made after day t's close).
+    Inputs, known on day t (log of the average daily variance):
+      log_var_1d  - day t only
+      log_var_5d  - last 5 days (one week)
+      log_var_22d - last 22 days (one month)
+    Value to forecast:
+      target      - log of the average variance over the next 5 days
+      target_end  - the date when that target is fully known
+    Days without a full month of history or a full next week are dropped.
     """
     df = pd.DataFrame(index=var_daily.index)
     df["log_var_1d"] = np.log(var_daily)
@@ -265,15 +271,16 @@ N_LAGS = 22
 # Expanded feature set for ridge, LASSO, boosted trees and the LSTM
 def lag_features(clean: pd.DataFrame, n_lags: int = N_LAGS) -> pd.DataFrame:
     """
-    Expanded feature set, the same for every model except HAR. For forecast
-    day t and k = 0 .. n_lags-1 (k = 0 is day t itself):
-      log_var_lag{k} - log daily variance of day t-k
-      ret_lag{k}     - daily log return of day t-k, ln(Close / previous Close)
-      neg_ret_lag{k} - the same return if it is negative, else 0. With both
-                       columns a fall can move volatility differently from a
-                       rise of the same size (leverage effect).
-      log_vix        - log of the VIX on day t, used only by the "+ VIX" models
-    Every column uses only information known on day t.
+    Builds the same inputs for every model except HAR.
+    For each of the past 22 days (day t, t-1, ..., t-21):
+      log_var_lag{k} - log of that day's variance
+      ret_lag{k}     - that day's return, ln(Close / previous Close)
+      neg_ret_lag{k} - the return if it was a fall, else 0, so a fall
+                       can affect volatility more than a rise
+                       (leverage effect)
+    Plus:
+      log_vix        - log of today's VIX (only for the "+ VIX" models)
+    All inputs are known on day t, so nothing comes from the future.
     """
     log_var = np.log(clean["var_daily"])
     ret = np.log(clean["Close"]).diff()
@@ -289,12 +296,11 @@ def lag_features(clean: pd.DataFrame, n_lags: int = N_LAGS) -> pd.DataFrame:
 # Expanding-window walk-forward, one test year at a time
 def walk_forward_splits(data: pd.DataFrame, first_test_year: int) -> list:
     """
-    Expanding-window walk-forward with one test period per calendar year.
-    For each year from `first_test_year` to the last year in `data`:
-      test  - all forecast days in that year
-      train - all earlier forecast days whose target was fully known before
-              the first test day (column `target_end`). This removes the last
-              rows before the test year, whose 5-day targets overlap it.
+    For each year from `first_test_year` (2005) to the last year:
+      test  - all days of that year
+      train - all earlier days, from 1999 (the window grows each year)
+    Training days whose 5-day target reaches into the test year are
+    left out, so no test-year information is used for training.
     Returns a list of (year, train, test).
     """
     splits = []
@@ -312,12 +318,13 @@ CV_SPLITS = 5
 # The time-series cross-validation used for tuning and for s2
 def time_series_cv() -> TimeSeriesSplit:
     """
-    TimeSeriesSplit inside one training window: the window is cut into
-    CV_SPLITS + 1 consecutive blocks, and each block from the second on is
-    forecast by a model fitted on all earlier blocks. The HORIZON rows just
-    before each validation block are left out of fitting, because their
-    5-day targets reach into that block. The same folds tune every model's
-    penalty and measure s2.
+    Cuts the training window into 6 blocks in time order.
+    Each block from the 2nd on is forecast by a model fitted on all
+    earlier blocks, so the model is always tested on later data.
+    The 5 days just before each test block are skipped, because their
+    5-day targets reach into it (no information leaks).
+    The same blocks are used to tune every model and to measure s2,
+    the error variance used in the bias correction.
     """
     return TimeSeriesSplit(n_splits=CV_SPLITS, gap=HORIZON)
 
@@ -325,10 +332,12 @@ def time_series_cv() -> TimeSeriesSplit:
 # Forecast-error variance from time-series cross-validation
 def cv_error_variance(model, X: pd.DataFrame, y: pd.Series) -> float:
     """
-    Mean squared forecast error of `model` over the validation blocks of
-    time_series_cv() inside one training window. Used as s2 in the bias
-    correction exp(forecast + s2/2), with the same rule for every model:
-    s2 is measured on data the model has not been fitted on.
+    Fits the model on the earlier blocks of the training window and
+    forecasts the later ones (time_series_cv), then averages the
+    squared errors. This average is s2.
+    s2 is used to turn the log forecast back into a variance:
+    exp(forecast + s2/2). It is measured the same way for every model,
+    always on data the model was not fitted on.
     """
     errors = []
     for fit_rows, val_rows in time_series_cv().split(X):
@@ -341,23 +350,23 @@ def cv_error_variance(model, X: pd.DataFrame, y: pd.Series) -> float:
 # Boosted trees tuned inside one training window, the number of trees read off the cross-validation curve
 class TunedBoostedTrees:
     """
-    Gradient-boosted trees (scikit-learn's HistGradientBoostingRegressor),
-    tuned inside one training window. It is used like GridSearchCV, so that
-    walk_forward_forecasts works with it unchanged. fit(X, y):
-      1. For each combination of `param_grid` (e.g. max_depth and
-         min_samples_leaf), grow trees on each fitting block of
-         time_series_cv() and record the validation MSE after every tree,
-         averaged over the folds (cv_curve). Trees are added `patience` at a
-         time, and growing stops when the average validation MSE has not
-         improved over the last `patience` trees, or at `max_trees`.
-      2. Keep the combination and the number of trees with the lowest average
-         validation MSE. This is early stopping on the same folds, with the
-         same 5-day gap, that tune every other model.
-      3. Refit that model on the whole window: best_estimator_, with its
-         settings in best_params_ and its validation MSE in best_score_.
-    scikit-learn's built-in early stopping is switched off: it holds out a
-    random 10% of the rows, whose overlapping 5-day targets share days with
-    the training rows next to them, so it would stop too late.
+    Boosted trees (scikit-learn's HistGradientBoostingRegressor), tuned
+    inside each training window. Works like GridSearchCV, so
+    walk_forward_forecasts can use it like any other model.
+    fit(X, y) does three things:
+      1. For each setting in `param_grid` (tree depth, minimum leaf size),
+         add trees one batch at a time on the cross-validation blocks
+         (time_series_cv) and track the average validation error.
+         Stop when the error has not improved for `patience` trees,
+         or at `max_trees`.
+      2. Keep the setting and the number of trees with the lowest error
+         (early stopping on the same blocks and 5-day gap as every
+         other model).
+      3. Refit that best model on the whole training window
+         (best_estimator_, best_params_, best_score_).
+    scikit-learn's own early stopping is turned off: it picks a random
+    10% of days for validation, but their 5-day targets overlap with
+    nearby training days, so it would stop too late.
     """
 
     def __init__(self, param_grid: dict, max_trees: int, patience: int,

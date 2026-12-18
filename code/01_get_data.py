@@ -1,7 +1,9 @@
 """
+AI Usage in code/01_get_data.py: Claude Code (Anthropic) was used to optimize the functions and comments in this file for clarity, conciseness, and maintainability. It also assisted with the correction of errors in the original code, such as ensuring that the `end` date is excluded from the downloaded data and that the correct columns are returned from Yahoo Finance.
+
 Stage 1 of the SMI volatility project: download the raw data.
 
-Downloads three daily series and saves them unchanged to data/raw/:
+In this notebook, we download three daily series and save them unchanged to data/raw/:
   smi_daily.csv     SMI open/high/low/close       Yahoo Finance (^SSMI)
   spx_daily.csv     S&P 500 open/high/low/close   Yahoo Finance (^GSPC), robustness check
   vix_daily.csv     VIX daily close               FRED (VIXCLS)
@@ -9,7 +11,7 @@ Downloads three daily series and saves them unchanged to data/raw/:
 The download starts in 1990 (full history, used by the data-quality checks)
 and stops at helpers.SAMPLE_END, so every run returns the same sample.
 Each run downloads again and overwrites the files in data/raw/.
-No cleaning happens here: that is done in 02_clean.ipynb.
+No cleaning happens in this notebook: that is done in 02_clean.ipynb.
 
 Run from the project root:   python code/01_get_data.py
 """
@@ -21,7 +23,7 @@ import helpers as h   # sample dates and folders shared by all stages
 
 # What to download and from where
 DOWNLOAD_START = "1990-01-01"       # raw data: keep the full history
-YAHOO_TICKERS = {"smi": "^SSMI",    # Swiss Market Index (main analysis)
+YAHOO_TICKERS = {"smi": "^SSMI",    # Swiss Market Index (main analysis of the project)
                  "spx": "^GSPC"}    # S&P 500 (robustness check)
 FRED_SERIES = {"vix": "VIXCLS"}     # CBOE Volatility Index, daily close
 SOURCES = {"smi": "Yahoo Finance (^SSMI)", "spx": "Yahoo Finance (^GSPC)",

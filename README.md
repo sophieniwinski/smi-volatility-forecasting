@@ -19,7 +19,7 @@ The project asks whether non-linear machine-learning models forecast next-week v
 code/
   01_get_data.py      download the raw data
   02_clean.ipynb      data checks, daily variance, calendar alignment
-  03_model.ipynb      models, walk-forward evaluation and tests (HAR, HAR-X, ridge, LASSO, boosted trees, LSTM)
+  03_model.ipynb      models, walk-forward evaluation and tests (HAR, HAR-X, ridge, LASSO, boosted trees, LSTM); run with MARKET = "spx" for the S&P 500 (see README)
   04_figures.ipynb    figures and LaTeX tables for the paper (reads data/clean/ and tables/, fits no model)
   helpers.py          shared functions: sample dates, estimators, checks, alignment, walk-forward, losses, tests
 data/raw/             downloaded data (not in the repository, see "Data")
