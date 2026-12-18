@@ -11,8 +11,6 @@ The project asks whether non-linear machine-learning models forecast next-week v
 - **Design (2×2):** linear vs non-linear models, each with and without the VIX, so that gains from non-linearity are separated from gains from extra information. Models: HAR, HAR-X, ridge, LASSO, gradient-boosted trees, a small LSTM.
 - **Evaluation:** expanding-window walk-forward forecasts, MSE and QLIKE losses, Diebold–Mariano tests, calm vs turbulent periods. The S&P 500 is used as a robustness check.
 
-**Status:** data download and cleaning (stages 1–2) are done. Modelling (stage 3) has HAR, HAR-X, ridge, LASSO, gradient-boosted trees and an LSTM, with Diebold–Mariano tests on all weeks and on calm, high-volatility and shock weeks, for the SMI and, as a robustness check, the S&P 500; it also checks the forecast errors, runs Clark–West tests for nested models and a model confidence set, refits ridge and the trees on aggregated inputs, compares tree depths, and evaluates a volatility-targeting portfolio. Stage 4 makes the figures and the LaTeX tables of the paper.
-
 ## Video presentation
 
 The 15-minute video presenting the project: [https://youtu.be/yyhLCLNKcMU](https://youtu.be/yyhLCLNKcMU)

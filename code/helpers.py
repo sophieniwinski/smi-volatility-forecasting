@@ -5,7 +5,7 @@ Finally, it also assisted with the implementation of several ML models and their
 
 This Python file contains shared functions for the SMI volatility project.
 
-They are imported by the following files:01_get_data.py, 02_clean.ipynb, 03_model.ipynb, 03_model_spx.ipynb, and 04_figures.ipynb. 
+They are imported by the following files:01_get_data.py, 02_clean.ipynb, 03_model.ipynb, and 04_figures.ipynb. 
 This makes sure that every stage of the code uses the same sample dates, folders, estimators and checks.
 
 Contents

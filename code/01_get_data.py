@@ -3,7 +3,7 @@ AI Usage in code/01_get_data.py: Claude Code (Anthropic) was used to optimize th
 
 Stage 1 of the SMI volatility project: download the raw data.
 
-In this notebook, we download three daily series and save them unchanged to data/raw/:
+In this file, we download three daily series and save them unchanged to data/raw/:
   smi_daily.csv     SMI open/high/low/close       Yahoo Finance (^SSMI)
   spx_daily.csv     S&P 500 open/high/low/close   Yahoo Finance (^GSPC), robustness check
   vix_daily.csv     VIX daily close               FRED (VIXCLS)
@@ -11,7 +11,7 @@ In this notebook, we download three daily series and save them unchanged to data
 The download starts in 1990 (full history, used by the data-quality checks)
 and stops at helpers.SAMPLE_END, so every run returns the same sample.
 Each run downloads again and overwrites the files in data/raw/.
-No cleaning happens in this notebook: that is done in 02_clean.ipynb.
+No cleaning happens in this file: that is done in 02_clean.ipynb.
 
 Run from the project root:   python code/01_get_data.py
 """
